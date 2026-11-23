@@ -579,7 +579,7 @@ class ValidatorLODPaths(ValidatorComponentLOD):
     def has_position(self):
         result = ValidatorResult()
 
-        if not self.has_selection_internal(r"in\d+"):
+        if not self.has_selection_internal(r"pos\d+"):
             result.set(False, "mesh has no position points assigned")
         
         return result
