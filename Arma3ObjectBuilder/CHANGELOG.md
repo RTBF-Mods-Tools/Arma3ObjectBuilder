@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.5.1-rtbf.2 (RTBF fork; tested on Blender 4.4 and 5.3)
+
+### Changed
+
+- P3D export: proxy points are written with the hidden vertex flag (`0x01000000`), as Object Builder does and as Bohemia's character models have; upstream wrote 0, and proxy triangles without the flag have shown up in game. New export option "Hide Proxy Points" (on by default) turns it off
+
 ## v2.5.1-rtbf.1 (RTBF fork of v2.5.1; tested on Blender 4.4, 5.0 and 5.3)
 
 See FORK.md in the repository for how this was tested and what was not.

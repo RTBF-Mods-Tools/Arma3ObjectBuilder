@@ -6,7 +6,7 @@ Blender feature, not the version number). All credit for the add-on goes to MrCl
 authors. The license stays GPL-3.0-or-later (see LICENSE): if you share a build, share its source too.
 
 - Base: upstream `master` at `9f2b8bc` (= release v2.5.1 plus GitHub issue templates).
-- Branch: `blender-5.3`. Version: `2.5.1-rtbf.1`. The extension id stays `Arma3ObjectBuilder`, so it replaces an
+- Branch: `blender-5.3`. Version: `2.5.1-rtbf.2` (released: `2.5.1-rtbf.1`). The extension id stays `Arma3ObjectBuilder`, so it replaces an
   installed 2.5.1 and every script or add-on that calls `bpy.ops.a3ob.*` keeps working.
 
 ## What changed (one commit each)
@@ -20,8 +20,12 @@ authors. The license stays GPL-3.0-or-later (see LICENSE): if you share a build,
 | Normalize Weights failed (division by zero) on vertices whose bone weights are all 0 (upstream #119) | all | such vertices are skipped |
 | RTM export failed (AttributeError) when the armature had no action, e.g. a pose set by hand without keyframes | all | `io/export_rtm.py`: frame properties are only read from an action that exists |
 | Paths LOD validation never warned about missing position points (`pos#`): it checked for `in#` entry points twice | all | `utilities/validator.py` `has_position` looks for `pos#` |
+| P3D export wrote proxy points with no flags; Object Builder and Bohemia's character models give them the hidden vertex flag, and proxy triangles without it have shown up in game (RTBF gear audit) | all | `io/export_p3d.py`: proxy points get `0x01000000`; export option "Hide Proxy Points" (default on) turns it off. Changed in 2.5.1-rtbf.2 |
 
-Nothing else in the add-on was changed.
+Nothing else in the add-on was changed. The proxy-flag change was checked on 4.4 and 5.3: exporting Bohemia's vest and
+the T223 with the option on and off differs only in the proxy points' flags; the compat run on 4.4 is identical before
+and after except point flags; binarize accepts both, gives identical output for identical input, and keeps the flag
+(the binarized files differ). Its in-game effect was not re-tested here.
 
 ## How it was tested
 
@@ -52,8 +56,9 @@ files it exported. It was run on unmodified upstream and on this fork, in Blende
 - **Known Blender-version difference, not a fork bug:** P3D custom normals (from Blender 5.1 or later; 5.0 matches
   4.4). Blender 4.4 and 5.3 store imported split normals slightly differently, so a few exported normals differ on some models (Bohemia's `A3_vest_example`, the
   T223). Compared with the original files both versions are about equally faithful; on the T223 the only corners 5.3
-  turns are on zero-area faces, which the game never draws. Blender 4.4 is not even consistent with itself on the
-  vest (its normal count changes between runs); 5.3 is. With Validate Meshes on, Blender's own mesh clean-up also
+  turns are on zero-area faces, which the game never draws. Neither version is fully consistent with itself on these
+  models: 4.4 changes the vest's normal count between runs, and 5.3 changes some custom normals on the vest and the
+  T223 between runs, on import as well as export (seen in later runs on 23 Nov). With Validate Meshes on, Blender's own mesh clean-up also
   differs slightly between the versions on the vest (a few faces / UVs in two LODs). Upstream's crate and character
   samples and the IBS boat are identical in every LOD on both versions.
 
