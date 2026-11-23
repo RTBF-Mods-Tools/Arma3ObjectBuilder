@@ -46,11 +46,15 @@ def normalize_weights(obj, bone_indices):
                 
             if abs(weights-1) > 0.01:
                 normalized += 1
-            
+
+            # upstream issue #119: a vertex in bone groups that all weigh 0 has nothing to scale (was 0 / 0)
+            if weights == 0:
+                continue
+
             for key in vert[deform].keys():
                 if key not in bone_indices:
                     continue
-                
+
                 vert[deform][key] /= weights
     
     return normalized
