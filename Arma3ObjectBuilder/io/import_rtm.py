@@ -10,6 +10,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from . import data_rtm as rtm
+from ..utilities import compat
 from ..utilities.logger import ProcessLogger
 
 
@@ -98,7 +99,9 @@ def build_fcurves(action, pose_bone):
             (path_rot, channel_count, pose_bone.name),
             (path_scale, 3, pose_bone.name)]
     
-    fcurves = [action.fcurves.new(prop, index=channel, action_group=grpname)
+    # compat: Action.fcurves on Blender 4.x, the slot's channelbag on 5.x (Action.fcurves was removed in 5.0)
+    obj = pose_bone.id_data
+    fcurves = [compat.action_fcurve_new(action, obj, prop, channel, grpname)
                 for prop, nbr_channels, grpname in props for channel in range(nbr_channels)]
 
     return fcurves
@@ -113,10 +116,12 @@ def store_keyframes(dictionary, frame_idx, iterator):
 
 
 def add_keyframes(action, fcurves, dictionary):
+    # the curves of this bone, just created by build_fcurves (Action.fcurves.find is gone in Blender 5.0)
+    lookup = {(fc.data_path, fc.array_index): fc for fc in fcurves}
     for fc_key, key_values in dictionary.items():
         data_path, index = fc_key
 
-        fcurve = action.fcurves.find(data_path=data_path, index=index)
+        fcurve = lookup[(data_path, index)]
         num_keys = len(key_values) // 2
         fcurve.keyframe_points.add(num_keys)
         fcurve.keyframe_points.foreach_set('co', key_values)
@@ -243,6 +248,9 @@ def import_file(operator, context, file):
 
     import_keyframes(obj, action, transforms, frames, motion)
     logger.step("Created keyframes")
+
+    # Blender 4.4+: the action was assigned before it had a slot, so the armature had none and nothing played
+    compat.action_assign_slot(obj, action)
 
     if operator.make_active:
         context.scene.frame_start = operator.frame_start
