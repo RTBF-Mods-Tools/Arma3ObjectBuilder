@@ -1,0 +1,13 @@
+{
+    "_help": "Copy this file to paths.json (git ignores it) and set your own paths. Every entry is optional: tests whose inputs are not set or not found are skipped. extra_p3d: name -> MLOD P3D to import/export; proxy_model: the extra_p3d name of a model with proxies, for the proxy tools; extra_paa: PAA textures to import. blender_a / blender_b: the two Blenders run_compat.ps1 compares.",
+    "blender_a": "C:\\Program Files\\Blender Foundation\\Blender 4.4\\blender.exe",
+    "blender_b": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+    "samples": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Arma 3 Samples\\Addons",
+    "extra_p3d": {
+        "my_model": "P:\\my_addon\\my_model.p3d"
+    },
+    "proxy_model": "my_model",
+    "extra_paa": [
+        "P:\\a3\\data_f\\basic.06.paa"
+    ]
+}

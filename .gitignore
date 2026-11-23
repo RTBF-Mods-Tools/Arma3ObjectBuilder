@@ -2,6 +2,7 @@
 *.bat
 *.zip
 test/
+tests/compat/paths.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
