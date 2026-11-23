@@ -302,7 +302,10 @@ class A3OB_OT_rigging_skeletons_bones_move(bpy.types.Operator):
 
         move_from = skeleton.bones_index
         move_to = move_from + (1 if self.direction == 'DOWN' else -1)
-        skeleton.bones.move(move_from, move_to)
+        # Blender 5.x raises IndexError for an out of range move (4.x ignored it): moving the first bone up or the
+        # last one down is a no-op, as before
+        if 0 <= move_to < len(skeleton.bones):
+            skeleton.bones.move(move_from, move_to)
         skeleton.bones_index = max(min(move_to, len(skeleton.bones) - 1), 0)
         
         return {'FINISHED'}
