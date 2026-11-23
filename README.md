@@ -1,5 +1,9 @@
 # Arma 3 Object Builder
 
+> **RTBF fork (branch `blender-5.3`).** This is a fork of MrClock's Arma 3 Object Builder v2.5.1 with fixes for
+> Blender 5 (tested on 4.4, 5.0 and 5.3) and a cross-version test harness. What changed and how it was tested: [FORK.md](FORK.md).
+> All credit for the add-on goes to MrClock and the original ArmaToolbox authors; the license stays GPL-3.0-or-later.
+
 ## About the project
 
 **Arma 3 Object Builder** borrows its name from the infamous **Object Builder** application that's used for importing models to the P3D model format of **Arma 3**.

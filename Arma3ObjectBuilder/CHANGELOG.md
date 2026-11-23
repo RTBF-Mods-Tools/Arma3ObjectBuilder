@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.5.1-rtbf.1 (RTBF fork of v2.5.1; tested on Blender 4.4, 5.0 and 5.3)
+
+See FORK.md in the repository for how this was tested and what was not.
+
+### Fixed
+
+- Blender 5.x: RTM import failed (`Action.fcurves` was removed in Blender 5.0; upstream issue #114)
+- Blender 4.4+: an imported RTM animation did not play, because the armature was left without an action slot (an RTM export of it gave the rest pose)
+- Blender 5.x: moving the first skeleton bone up (or the last one down) raised an error
+- Blender 5.x (Python 3.13): SyntaxWarnings about invalid escape sequences when the add-on loads
+- Normalize Weights failed (division by zero) on vertices whose bone weights are all 0 (upstream issue #119)
+- RTM export failed (AttributeError) when the armature had no action, e.g. a pose set by hand without keyframes
+- Paths LOD validation never warned about missing position points: it looked for `in#` entry points twice instead of `pos#`
+
 ## [v2.5.1](https://github.com/MrClock8163/Arma3ObjectBuilder/releases/tag/v2.5.1) (Blender 2.90 -> 4.4)
 
 ### Fixed

@@ -1,5 +1,5 @@
 bl_info = {
-    "name": "Arma 3 Object Builder",
+    "name": "Arma 3 Object Builder (RTBF fork)",
     "description": "Collection of tools for editing Arma 3 content",
     "author": "MrClock (present add-on), Hans-Joerg \"Alwarren\" Frieden (original ArmaToolbox add-on)",
     "version": (2, 5, 1),
