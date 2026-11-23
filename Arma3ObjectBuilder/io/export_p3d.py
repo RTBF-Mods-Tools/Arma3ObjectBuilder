@@ -133,13 +133,13 @@ def bake_flags_face(obj):
                 face[layer] = flags_face.get(face[layer], flag)
 
 
-def blank_flags_vertex(obj):
+def blank_flags_vertex(obj, value = 0):
     with utils.edit_bmesh(obj) as bm:
         bm.verts.ensure_lookup_table()
         layer = flagutils.get_layer_flags_vertex(bm)
 
         for vert in bm.verts:
-            vert[layer] = 0
+            vert[layer] = value
 
 
 def blank_flags_face(obj):
@@ -176,7 +176,7 @@ def merge_sub_objects(operator, main_obj, sub_objects):
         computils.call_operator_ctx(bpy.ops.object.join, ctx)
 
 
-def merge_proxy_objects(main_obj, proxy_objects, relative):
+def merge_proxy_objects(main_obj, proxy_objects, relative, hide_points = True):
     # Blender has a 63 character length limit on vertex group names,
     # so the proxy paths can't be written to the group name directly,
     # a placeholder name must be used, and added to a lookup dictionary.
@@ -191,10 +191,13 @@ def merge_proxy_objects(main_obj, proxy_objects, relative):
 
         utils.clear_uvs(proxy)
 
+    # Object Builder gives proxy points the hidden vertex flag, and Bohemia's character models carry it on their
+    # proxies; proxy triangles exported without it have shown up in game (RTBF gear audit). Upstream wrote 0.
+    vertex_flag = data.flag_vertex_hidden if hide_points else 0
     all_objects = proxy_objects + [main_obj]
     for obj in proxy_objects:
         blank_flags_face(obj)
-        blank_flags_vertex(obj)
+        blank_flags_vertex(obj, vertex_flag)
 
     if len(all_objects) > 1:
         ctx = {
@@ -359,7 +362,7 @@ def get_lod_data(operator, context, validator, temp_collection):
         with temporary_component(operator, main_obj):
             is_valid &= validator.validate_lod(main_obj, main_obj.a3ob_properties_object.lod, True, operator.validate_lods_warning_errors and operator.validate_lods, operator.relative_paths)
 
-        proxy_lookup = merge_proxy_objects(main_obj, proxy_objects, operator.relative_paths)
+        proxy_lookup = merge_proxy_objects(main_obj, proxy_objects, operator.relative_paths, getattr(operator, "hide_proxies", True))
 
         if operator.apply_transforms:
             apply_transforms(main_obj)

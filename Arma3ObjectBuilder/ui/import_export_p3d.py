@@ -313,6 +313,11 @@ class A3OB_OP_export_p3d(bpy.types.Operator, bpy_extras.io_utils.ExportHelper):
         description = "Generate Component## selections if none are already defined",
         default = True
     )
+    hide_proxies: bpy.props.BoolProperty(
+        name = "Hide Proxy Points",
+        description = "Write proxy points with the hidden vertex flag, as Object Builder does (without it, proxy triangles can show in game)",
+        default = True
+    )
 
     def draw(self, context):
         pass
@@ -419,6 +424,7 @@ class A3OB_PT_export_p3d_meshes(bpy.types.Panel):
         col.prop(operator, "preserve_normals")
         col.prop(operator, "sort_sections")
         col.prop(operator, "generate_components")
+        col.prop(operator, "hide_proxies")
 
 
 class A3OB_PT_export_p3d_validate(bpy.types.Panel):
