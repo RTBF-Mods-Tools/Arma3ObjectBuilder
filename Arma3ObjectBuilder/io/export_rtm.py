@@ -150,10 +150,10 @@ def write_file(operator, context, file, obj, action):
     logger.step("Collected frames")
     logger.end_subproc()
 
-    action_props = action.a3ob_properties_action
-    if not static_pose and len(action_props.props) > 0:
+    # A pose set by hand (no keyframes) has no action, so there are no frame properties to write.
+    if action and not static_pose and len(action.a3ob_properties_action.props) > 0:
         rtm_mdat = rtm.RTM_MDAT()
-        rtm_mdat.items = process_props(operator, action_props)
+        rtm_mdat.items = process_props(operator, action.a3ob_properties_action)
         rtm_data.props = rtm_mdat
         
     logger.start_subproc("File report:")
