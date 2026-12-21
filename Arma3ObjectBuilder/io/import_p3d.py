@@ -65,14 +65,37 @@ def create_blender_materials(lookup, absolute):
     return materials
 
 
-def process_normals(mesh, lod):
-    loop_normals = lod.loop_normals()
-    
-    if len(mesh.loops) == len(loop_normals):
-        mesh.normals_split_custom_set(loop_normals)
-        return True
+# Blender stores a custom normal relative to the smooth fan of its face corner, and marks extra
+# sharp edges where the normals of a fan differ. Anything that changes the fans afterwards (marking
+# the sharp edges of the file, mesh validation removing faces, separating the proxies) turns stored
+# normals. The normals of the file are therefore kept in a temporary attribute, which follows the
+# face corners through all of that, and are only set as custom normals when the mesh is final.
+normals_attribute = "a3ob_file_normals"
 
-    return False
+
+def store_normals(mesh, lod):
+    loop_normals = lod.loop_normals()
+
+    if len(mesh.loops) != len(loop_normals):
+        return False
+
+    layer = mesh.attributes.new(normals_attribute, 'FLOAT_VECTOR', 'CORNER')
+    layer.data.foreach_set("vector", [value for normal in loop_normals for value in normal])
+
+    return True
+
+
+def process_normals(mesh):
+    layer = mesh.attributes.get(normals_attribute)
+    if layer is None:
+        return False
+
+    values = [0.0] * (len(mesh.loops) * 3)
+    layer.data.foreach_get("vector", values)
+    mesh.attributes.remove(layer)
+    mesh.normals_split_custom_set([values[i:i + 3] for i in range(0, len(values), 3)])
+
+    return True
 
 
 def process_sharps(bm, lod):
@@ -248,6 +271,7 @@ def process_proxies(operator, obj, proxy_lookup, empty_material):
         for i, proxy_obj in enumerate(proxy_objects):
             proxy_obj.a3ob_properties_object.is_a3_lod = False
 
+            process_normals(proxy_obj.data) # before the transformation, which the stored normals would not follow
             transform_proxy(proxy_obj)
             structutils.cleanup_vertex_groups(proxy_obj) # need to remove the unused groups leftover from the separation
 
@@ -334,12 +358,6 @@ def process_lod(operator, logger, lod, materials, materials_lookup, categories, 
         
         computils.mesh_auto_smooth(mesh)
     
-    if 'NORMALS' in operator.additional_data and lod_index in data.lod_visuals:
-        if process_normals(mesh, lod):
-            logger.step("Applied split normals")
-        else:
-            logger.step("Could not apply split normals")
-    
     # Process TAGGs
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -389,6 +407,10 @@ def process_lod(operator, logger, lod, materials, materials_lookup, categories, 
     collection = categories[lod_links[2]]
     collection.objects.link(obj)
 
+    import_normals = 'NORMALS' in operator.additional_data and lod_index in data.lod_visuals
+    if import_normals:
+        store_normals(mesh, lod)
+
     if operator.validate_meshes:
         mesh.validate(clean_customdata=False)
     
@@ -404,6 +426,12 @@ def process_lod(operator, logger, lod, materials, materials_lookup, categories, 
         empty_material = materials[0] if materials is not None else None
         process_proxies(operator, obj, proxy_lookup, empty_material)
         logger.step("Processed proxies: %d" % len(proxy_lookup))
+
+    if import_normals:
+        if process_normals(mesh):
+            logger.step("Applied split normals")
+        else:
+            logger.step("Could not apply split normals")
 
     object_props.is_a3_lod = True
 
