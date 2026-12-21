@@ -16,9 +16,9 @@ def clear_components(obj):
         obj.vertex_groups.remove(vgroups.pop())
 
 
-def find_components(obj):
-    utils.force_mode_object()
-    
+# Works on the object it is given and never on the context, so that the P3D export can call it on its temporary
+# copies, which are not the active object.
+def create_components(obj):
     clear_components(obj)
     
     component_verts, _, no_ignored = utils.get_closed_components(obj)
@@ -28,6 +28,12 @@ def find_components(obj):
         group.add(component, 1, 'REPLACE')
     
     return len(component_verts), no_ignored
+
+
+def find_components(obj):
+    utils.force_mode_object()
+    
+    return create_components(obj)
 
 
 def component_convex_hull(obj):

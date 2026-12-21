@@ -303,7 +303,7 @@ def generate_components(operator, obj):
         if re_component.match(group.name):
             return
     
-    structutils.find_components(obj)
+    structutils.create_components(obj) # not find_components, which changes the mode of whatever object is active
 
 
 # Needed to get around the validator requiring component## selections. If the
